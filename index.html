@@ -1,0 +1,1480 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>When markdown is the wrong final interface — for some long agent-produced research</title>
+<meta name="description" content="A graded taxonomy for when long agent-produced research benefits from being rendered as an HTML article rather than markdown — rendered, with reluctance, in its own argued-for form.">
+<style>
+:root{
+  --paper:#faf4e3;
+  --paper-deep:#f0e7c9;
+  --ink:#1a1410;
+  --ink-soft:#3a2f24;
+  --muted:#7a6e58;
+  --rule:#d9caa1;
+  --rule-soft:#e8dcb8;
+  --md:#8a7a55;
+  --html:#1f3f63;
+  --accent:#9c3520;
+  --accent-soft:#c4654a;
+  --finding:#1f3f63;
+  --inference:#5b86aa;
+  --hypothesis:#b8651c;
+  --open:#7a6e58;
+  --surface:#f3e9c8;
+  --surface-deep:#ecdfba;
+  --serif:'Iowan Old Style','Palatino Linotype',Palatino,'Book Antiqua',Georgia,serif;
+  --mono:ui-monospace,'SF Mono',Menlo,Consolas,'Liberation Mono',monospace;
+  --gap:60px;
+  --col-body:540px;
+  --col-side:280px;
+}
+
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--paper);
+  color:var(--ink);
+  font-family:var(--serif);
+  font-size:18px;
+  line-height:1.55;
+  font-feature-settings:"liga" 1,"onum" 1;
+  -webkit-font-smoothing:antialiased;
+}
+::selection{background:var(--surface-deep);color:var(--ink)}
+a{color:var(--html);text-decoration:none;border-bottom:1px solid color-mix(in srgb,var(--html) 35%,transparent)}
+a:hover,a:focus{border-bottom-color:var(--html);color:var(--accent)}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+sup{font-size:0.7em;line-height:0;vertical-align:super;color:var(--muted)}
+hr{border:0;border-top:1px solid var(--rule);margin:3em 0}
+em,i{font-style:italic}
+strong,b{font-weight:600}
+
+article{max-width:1100px;margin:0 auto;padding:0 24px 8rem}
+
+/* Scenebar */
+.scenebar{
+  position:sticky;top:0;z-index:50;
+  background:color-mix(in srgb,var(--paper) 92%,transparent);
+  backdrop-filter:blur(6px);
+  border-bottom:1px solid var(--rule);
+  padding:0.6em 24px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:0.4em 1em;
+  font-family:var(--mono);
+  font-size:0.72em;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  color:var(--muted);
+}
+.scenebar a{color:var(--muted);border-bottom:none;padding:2px 0}
+.scenebar a:hover,.scenebar a.active{color:var(--ink)}
+.scenebar .brand{color:var(--ink);font-weight:600;margin-right:auto}
+
+/* Scenes */
+.scene{margin:5rem auto 0}
+.scene:first-of-type{margin-top:3.5rem}
+.scene-header{margin-bottom:2rem;max-width:var(--col-body)}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:0.72em;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--accent);
+  margin-bottom:0.8em;
+}
+.scene h2{
+  font-family:var(--serif);
+  font-style:italic;
+  font-weight:400;
+  font-size:2.1em;
+  line-height:1.15;
+  text-wrap:balance;
+  margin:0 0 0.4em;
+}
+.scene .lede{font-size:1.05em;color:var(--ink-soft);max-width:var(--col-body);margin:0;text-wrap:pretty}
+
+/* Two-column body with sidenote rows */
+.body{max-width:var(--col-body)}
+.body p{margin:0 0 1.1em;text-wrap:pretty}
+.body p:last-child{margin-bottom:0}
+
+.row{
+  display:grid;
+  grid-template-columns:minmax(0,var(--col-body)) var(--col-side);
+  column-gap:var(--gap);
+  align-items:start;
+  margin:0 0 1.1em;
+}
+.row p{margin:0;text-wrap:pretty}
+.row > .sidenote{
+  font-size:0.82em;
+  line-height:1.45;
+  color:var(--muted);
+  font-style:italic;
+  position:relative;
+  padding-top:0.3em;
+}
+.sidenote a{color:var(--muted);border-bottom:1px dotted color-mix(in srgb,var(--muted) 50%,transparent)}
+.sidenote a:hover{color:var(--ink);border-bottom-color:var(--ink)}
+.sidenote em,.sidenote i{font-style:normal}
+.sidenote .src{font-family:var(--mono);font-style:normal;font-size:0.92em;color:var(--muted)}
+
+/* Pull quote */
+.pull{
+  font-family:var(--serif);
+  font-size:1.4em;
+  line-height:1.3;
+  font-style:italic;
+  color:var(--ink);
+  border-left:3px solid var(--accent);
+  padding:0.4em 0 0.4em 1.2em;
+  margin:1.5em 0;
+  text-wrap:pretty;
+  max-width:var(--col-body);
+}
+.pull cite{display:block;font-style:normal;font-size:0.7em;color:var(--muted);margin-top:0.5em;font-family:var(--mono);letter-spacing:0.04em}
+
+/* Cold open */
+.cold-open .title{
+  font-size:2.6em;
+  line-height:1.06;
+  margin:0 0 0.4em;
+  font-weight:400;
+  text-wrap:balance;
+  letter-spacing:-0.01em;
+}
+.cold-open .title .em{font-style:italic}
+.cold-open .meta{
+  font-family:var(--mono);
+  font-size:0.78em;
+  letter-spacing:0.06em;
+  color:var(--muted);
+  margin-bottom:2em;
+  text-transform:uppercase;
+}
+.cold-open .meta span+span:before{content:" · ";opacity:0.5}
+
+/* Lineage */
+.lineage-controls{display:flex;flex-wrap:wrap;gap:0.5em;margin-bottom:1.4em}
+.chip{
+  font-family:var(--mono);
+  font-size:0.72em;
+  letter-spacing:0.06em;
+  text-transform:uppercase;
+  padding:0.4em 0.8em;
+  border:1px solid var(--rule);
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  border-radius:2px;
+  transition:all 0.15s;
+  min-height:32px;
+}
+.chip:hover{color:var(--ink);border-color:var(--ink-soft)}
+.chip[aria-pressed="true"]{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+}
+.chip.theory[aria-pressed="true"]{background:var(--hypothesis);border-color:var(--hypothesis)}
+.chip.tools[aria-pressed="true"]{background:var(--html);border-color:var(--html)}
+.chip.publications[aria-pressed="true"]{background:var(--accent);border-color:var(--accent)}
+
+.lineage-svg-wrap{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1.2em 1em 0.8em;
+  margin-bottom:1em;
+  overflow-x:auto;
+}
+.lineage-svg{display:block;width:100%;height:200px;min-width:720px;font-family:var(--mono)}
+.lineage-axis line{stroke:var(--rule);stroke-width:1}
+.lineage-axis text{fill:var(--muted);font-size:10px;letter-spacing:0.04em}
+.lineage-rule{stroke:var(--rule-soft);stroke-width:1;stroke-dasharray:2 3}
+.event-dot{cursor:pointer;transition:transform 0.2s, opacity 0.2s;transform-origin:center;transform-box:fill-box}
+.event-dot:hover,.event-dot:focus{transform:scale(1.5)}
+.event-dot.dim{opacity:0.18}
+.event-dot.active{stroke:var(--ink);stroke-width:1.5}
+.event-label{font-size:9px;fill:var(--ink-soft);pointer-events:none;opacity:0;transition:opacity 0.15s}
+.event-label.show{opacity:1}
+
+.lineage-detail{
+  border-top:1px solid var(--rule);
+  padding-top:1em;
+  display:grid;
+  grid-template-columns:120px 1fr;
+  gap:1em 1.4em;
+  min-height:5em;
+  font-size:0.95em;
+}
+.lineage-detail .year{font-family:var(--mono);font-size:1.4em;color:var(--ink)}
+.lineage-detail .cat{font-family:var(--mono);font-size:0.7em;letter-spacing:0.08em;text-transform:uppercase;color:var(--muted);margin-top:0.3em;display:block}
+.lineage-detail .name{font-style:italic;font-size:1.05em;margin:0 0 0.3em}
+.lineage-detail .desc{margin:0 0 0.5em;color:var(--ink-soft)}
+.lineage-detail .src{font-family:var(--mono);font-size:0.8em;color:var(--muted)}
+
+/* Tier selector */
+.tier-wrap{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1.5em;
+  margin-top:1em;
+}
+.tier-ladder{
+  display:grid;
+  grid-template-columns:repeat(6,1fr);
+  gap:6px;
+  margin-bottom:1.5em;
+}
+.tier{
+  border:1px solid var(--rule);
+  padding:0.7em 0.6em;
+  background:var(--paper);
+  text-align:center;
+  position:relative;
+  transition:all 0.25s ease;
+  min-height:90px;
+}
+.tier .num{
+  font-family:var(--mono);
+  font-size:0.7em;
+  letter-spacing:0.08em;
+  color:var(--muted);
+  text-transform:uppercase;
+}
+.tier .name{
+  font-family:var(--serif);
+  font-style:italic;
+  font-size:0.95em;
+  margin-top:0.3em;
+  line-height:1.2;
+  text-wrap:balance;
+}
+.tier.active{
+  background:var(--ink);
+  color:var(--paper);
+  border-color:var(--ink);
+  transform:translateY(-3px);
+  box-shadow:0 4px 0 var(--rule);
+}
+.tier.active .num{color:var(--paper-deep)}
+.tier.active .name{color:var(--paper)}
+
+.tier-checks{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:0.5em 1.2em;
+  margin-bottom:1.5em;
+}
+.tier-check{
+  display:flex;
+  align-items:flex-start;
+  gap:0.6em;
+  cursor:pointer;
+  padding:0.4em 0;
+  font-size:0.95em;
+  user-select:none;
+  min-height:44px;
+  align-items:center;
+}
+.tier-check input{
+  appearance:none;
+  width:18px;height:18px;
+  border:1.5px solid var(--ink-soft);
+  background:var(--paper);
+  cursor:pointer;
+  flex-shrink:0;
+  margin:0;
+  position:relative;
+  transition:all 0.15s;
+}
+.tier-check input:checked{background:var(--ink);border-color:var(--ink)}
+.tier-check input:checked:after{
+  content:"";
+  position:absolute;
+  left:4px;top:0px;
+  width:5px;height:11px;
+  border:solid var(--paper);
+  border-width:0 2px 2px 0;
+  transform:rotate(45deg);
+}
+.tier-check input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tier-check .threshold{font-family:var(--mono);font-size:0.72em;color:var(--muted);margin-left:0.3em;letter-spacing:0.04em}
+
+.tier-result{
+  border-top:1px solid var(--rule);
+  padding-top:1em;
+  display:grid;
+  grid-template-columns:1fr 2fr;
+  gap:1em 1.5em;
+  font-size:0.95em;
+}
+.tier-result .label{font-family:var(--mono);font-size:0.7em;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);margin-bottom:0.3em}
+.tier-result .value{font-family:var(--serif);font-style:italic;font-size:1.3em;color:var(--ink)}
+.tier-result .precedents{color:var(--ink-soft);font-size:0.95em}
+.tier-result .precedents em{color:var(--muted)}
+
+/* Three renderings */
+.modes{
+  display:flex;
+  gap:0.4em;
+  margin-bottom:1em;
+  flex-wrap:wrap;
+}
+.mode-btn{
+  font-family:var(--mono);
+  font-size:0.78em;
+  padding:0.5em 0.9em;
+  border:1px solid var(--rule);
+  background:var(--paper);
+  color:var(--muted);
+  cursor:pointer;
+  letter-spacing:0.04em;
+  min-height:40px;
+}
+.mode-btn:hover{color:var(--ink)}
+.mode-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.mode-btn .key{font-family:var(--mono);font-size:0.85em;color:var(--muted);margin-right:0.4em}
+.mode-btn[aria-pressed="true"] .key{color:var(--paper-deep)}
+
+.demo{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1.6em;
+  font-size:1em;
+  line-height:1.55;
+  margin-bottom:1em;
+  min-height:18em;
+}
+.demo .demo-row{
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 240px;
+  gap:48px;
+}
+.demo p{margin:0 0 0.8em;text-wrap:pretty}
+.demo p:last-child{margin-bottom:0}
+.demo a.cite{color:var(--html);border-bottom:1px solid color-mix(in srgb,var(--html) 30%,transparent);font-style:italic;font-size:0.92em}
+.demo .fn{color:var(--accent);font-family:var(--mono);font-size:0.7em;vertical-align:super;text-decoration:none;border:none}
+.demo .footnotes{
+  margin-top:1.5em;
+  padding-top:1em;
+  border-top:1px solid var(--rule);
+  font-size:0.85em;
+  color:var(--muted);
+}
+.demo .footnotes ol{padding-left:1.4em;margin:0}
+.demo .footnotes li{margin-bottom:0.4em}
+.demo .sn{
+  font-size:0.82em;
+  line-height:1.4;
+  color:var(--muted);
+  font-style:italic;
+  padding-top:0.3em;
+}
+.demo .sn-block{margin-bottom:1em}
+.demo .sn-block .src{font-family:var(--mono);font-style:normal}
+.demo-caption{font-size:0.85em;color:var(--muted);font-style:italic;margin-top:0.5em}
+
+/* Cargo cult */
+.cargo-grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:1.2em;
+  margin-top:1em;
+}
+.cargo-card{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1.2em;
+  display:flex;
+  flex-direction:column;
+}
+.cargo-card .label{
+  font-family:var(--mono);
+  font-size:0.7em;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:0.6em;
+}
+.cargo-card svg{width:100%;height:120px;display:block;background:var(--paper);border:1px solid var(--rule-soft);margin-bottom:0.8em}
+.cargo-card .slider-row{display:flex;align-items:center;gap:0.8em;margin-bottom:0.6em}
+.cargo-card .slider-row input[type="range"]{flex:1;min-height:30px;accent-color:var(--ink)}
+.cargo-card .slider-val{font-family:var(--mono);font-size:0.78em;color:var(--muted);width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.cargo-card .slider-label{font-size:0.85em;color:var(--ink-soft);margin-bottom:0.2em}
+
+.cargo-card .vote{display:flex;gap:0.4em;margin-top:0.6em}
+.cargo-card .vote-q{font-size:0.85em;color:var(--ink-soft);margin-bottom:0.4em}
+.cargo-card .vote-btn{
+  font-family:var(--mono);
+  font-size:0.74em;
+  padding:0.4em 0.7em;
+  border:1px solid var(--ink-soft);
+  background:var(--paper);
+  cursor:pointer;
+  letter-spacing:0.04em;
+  flex:1;
+  min-height:38px;
+}
+.cargo-card .vote-btn:hover{background:var(--paper-deep)}
+.cargo-card .vote-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+
+.cargo-card .verdict{
+  margin-top:0.8em;
+  padding-top:0.7em;
+  border-top:1px dashed var(--rule);
+  font-size:0.85em;
+  line-height:1.45;
+  min-height:4em;
+  opacity:0;
+  transition:opacity 0.3s;
+}
+.cargo-card .verdict.show{opacity:1}
+.cargo-card .verdict .mark{
+  font-family:var(--mono);
+  font-size:0.7em;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  display:block;
+  margin-bottom:0.3em;
+}
+.cargo-card.good .verdict .mark{color:var(--html)}
+.cargo-card.cosmetic .verdict .mark{color:var(--hypothesis)}
+.cargo-card.broken .verdict .mark{color:var(--accent)}
+
+/* Confidence surface */
+.conf-controls{display:flex;flex-wrap:wrap;gap:0.4em;margin-bottom:1.2em;align-items:center}
+.conf-controls .legend-label{font-family:var(--mono);font-size:0.72em;letter-spacing:0.06em;color:var(--muted);text-transform:uppercase;margin-right:0.6em}
+.conf-claim{
+  border-top:1px solid var(--rule);
+  padding:1em 0;
+  display:grid;
+  grid-template-columns:120px 1fr;
+  gap:0.6em 1.4em;
+  font-size:0.95em;
+  transition:opacity 0.2s;
+}
+.conf-claim.dim{opacity:0.18}
+.conf-claim:last-child{border-bottom:1px solid var(--rule)}
+.conf-tag{
+  font-family:var(--mono);
+  font-size:0.7em;
+  letter-spacing:0.08em;
+  text-transform:uppercase;
+  align-self:flex-start;
+  padding:0.3em 0.5em;
+  display:inline-block;
+  width:max-content;
+  border:1px solid currentColor;
+}
+.conf-tag.finding{color:var(--paper);background:var(--finding);border-color:var(--finding)}
+.conf-tag.inference{color:var(--inference);background:transparent;border-color:var(--inference)}
+.conf-tag.hypothesis{color:var(--hypothesis);border:1px dashed var(--hypothesis);background:transparent}
+.conf-tag.open{color:var(--open);background:transparent;border:none;font-style:italic;text-transform:uppercase;padding-left:0}
+.conf-claim .text{margin:0;color:var(--ink-soft);text-wrap:pretty}
+.conf-claim .text em{color:var(--ink);font-style:italic}
+.conf-claim .src{font-family:var(--mono);font-size:0.78em;color:var(--muted);margin-top:0.4em;display:block}
+.conf-stats{
+  font-family:var(--mono);
+  font-size:0.72em;
+  letter-spacing:0.06em;
+  color:var(--muted);
+  text-transform:uppercase;
+  margin-top:1.2em;
+  font-variant-numeric:tabular-nums;
+}
+
+/* Closing */
+.closing-coda{
+  background:var(--surface);
+  border:1px solid var(--rule);
+  padding:1.4em 1.6em;
+  margin-top:2em;
+  font-size:0.95em;
+  max-width:var(--col-body);
+}
+.closing-coda .label{
+  font-family:var(--mono);
+  font-size:0.7em;
+  letter-spacing:0.1em;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin-bottom:0.6em;
+}
+.closing-coda dl{margin:0}
+.closing-coda dt{
+  font-family:var(--mono);
+  font-size:0.78em;
+  color:var(--muted);
+  margin-top:0.5em;
+}
+.closing-coda dd{margin:0 0 0.6em;font-size:0.95em;color:var(--ink-soft)}
+.closing-coda dd:first-of-type{margin-top:0}
+.closing-coda dd em{color:var(--ink);font-style:italic}
+
+footer.colophon{
+  margin-top:6rem;
+  padding-top:2rem;
+  border-top:1px solid var(--rule);
+  font-size:0.82em;
+  color:var(--muted);
+  font-style:italic;
+  text-wrap:pretty;
+  max-width:var(--col-body);
+}
+footer.colophon .src{font-family:var(--mono);font-style:normal;font-size:0.92em}
+
+/* Responsive */
+@media (max-width:880px){
+  body{font-size:17px}
+  article{padding:0 18px 6rem}
+  .row{grid-template-columns:1fr;column-gap:0;row-gap:0.5em;margin-bottom:1.4em}
+  .row > .sidenote{
+    border-left:2px solid var(--rule);
+    padding:0.4em 0 0.4em 0.9em;
+    margin-left:0.4em;
+    font-size:0.88em;
+    padding-top:0.4em;
+  }
+  .demo .demo-row{grid-template-columns:1fr;gap:1em}
+  .tier-ladder{grid-template-columns:repeat(3,1fr)}
+  .tier-checks{grid-template-columns:1fr}
+  .tier-result{grid-template-columns:1fr}
+  .cargo-grid{grid-template-columns:1fr}
+  .conf-claim{grid-template-columns:1fr;gap:0.4em}
+  .cold-open .title{font-size:2em}
+  .scene h2{font-size:1.7em}
+}
+@media (max-width:560px){
+  body{font-size:16px}
+  .scenebar{font-size:0.65em;gap:0.3em 0.7em}
+  .scenebar .brand{display:none}
+  .tier-ladder{grid-template-columns:repeat(2,1fr)}
+  .modes{font-size:0.7em}
+  .lineage-detail{grid-template-columns:1fr}
+  .lineage-detail .year{font-size:1.2em}
+}
+
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:0.001s !important;transition-duration:0.001s !important}
+  html{scroll-behavior:auto}
+}
+
+@media print{
+  .scenebar,.cargo-card .vote,.cargo-card .slider-row,.modes,.tier-checks,.lineage-controls,.conf-controls{display:none !important}
+  body{background:white;color:black;font-size:11pt}
+  .scene{page-break-inside:avoid}
+}
+
+.fade-in{opacity:0;transform:translateY(8px);transition:opacity 0.6s ease,transform 0.6s ease}
+.fade-in.visible{opacity:1;transform:none}
+</style>
+</head>
+<body>
+
+<nav class="scenebar" aria-label="Scenes">
+  <span class="brand">Markdown / HTML</span>
+  <a href="#opener" data-scene="opener">Opening</a>
+  <a href="#lineage" data-scene="lineage">I. Lineage</a>
+  <a href="#tier" data-scene="tier">II. Taxonomy</a>
+  <a href="#renderings" data-scene="renderings">III. Citations</a>
+  <a href="#cargo" data-scene="cargo">IV. Cargo cult</a>
+  <a href="#confidence" data-scene="confidence">V. Confidence</a>
+  <a href="#closing" data-scene="closing">VI. Synthesis</a>
+</nav>
+
+<article>
+
+<section id="opener" class="scene cold-open">
+  <div class="meta">
+    <span>Argument</span>
+    <span>On the format of agent research</span>
+    <span>About 15 minutes</span>
+    <span>Six interactive moments, three load-bearing</span>
+  </div>
+  <h1 class="title">When markdown is the <span class="em">wrong</span> final interface — for some long agent-produced research.</h1>
+
+  <div class="row">
+    <p>This is a long markdown document arguing that long markdown documents are the wrong format for long agent-produced research. Rendered, with reluctance and a few sidenotes, in its own argued-for form.</p>
+    <aside class="sidenote">Like this one. The full source citation lives here, in the margin, alongside the claim it supports — instead of a footnote at the end, or an inline link that pulls you out of the page. The form is the proof: an argument about citation trails, with citation trails.</aside>
+  </div>
+
+  <div class="pull">
+    For a narrow but real class of long agent-produced research documents, the artifact's job is not to be read linearly but to let a human inspect, compare, and decide. Markdown is a poor surface for that job; a careful HTML article is a better one. Most of the time, agents should still emit markdown.
+    <cite>— the source's own thesis, §17</cite>
+  </div>
+
+  <div class="row">
+    <p>Markdown is the right default for most agent outputs. The case below applies to a narrow tail: research syntheses, planning memos, strategy documents in the 5,000–20,000 word range, where citations are dense, claims sit at varying confidence levels, and the reader's job is to inspect rather than to read end to end.</p>
+    <aside class="sidenote">"Most documents stay as markdown. A smaller class becomes plain HTML articles. A still-smaller class earns live figures. Only a handful warrant a custom playground." (§7)</aside>
+  </div>
+
+  <div class="row">
+    <p>The honest accounting is below. Six scenes. Two carry the argument structurally — the tier selector decides what your document needs; the cargo-cult panel demonstrates what goes wrong when interactivity is added without a job. The rest is scaffolding for those two.</p>
+    <aside class="sidenote">Self-labeled. The skill that produced this artifact requires every interactive control to answer a specific reader question. If a control answers no question, it gets cut.</aside>
+  </div>
+</section>
+
+<section id="lineage" class="scene scene--widget">
+  <div class="scene-header">
+    <div class="eyebrow">I. Lineage</div>
+    <h2>The case is older than the agents.</h2>
+    <p class="lede">Two decades of work on cognitive psychology, data design, explorable explanations, and academic interactives have produced the patterns this report inherits. Click a node — the citation appears below.</p>
+  </div>
+
+  <div class="lineage-controls">
+    <span class="chip" data-cat="all" aria-pressed="true">All</span>
+    <span class="chip theory" data-cat="theory" aria-pressed="false">Theory</span>
+    <span class="chip tools" data-cat="tools" aria-pressed="false">Tools</span>
+    <span class="chip publications" data-cat="publications" aria-pressed="false">Publications</span>
+  </div>
+
+  <div class="lineage-svg-wrap">
+    <svg class="lineage-svg" viewBox="0 0 760 200" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Timeline of explorable explanation precedents, 1971 to 2026">
+      <g class="lineage-axis">
+        <line x1="20" y1="160" x2="740" y2="160"></line>
+        <g id="ticks"></g>
+      </g>
+      <g id="dots"></g>
+      <g id="labels"></g>
+    </svg>
+  </div>
+
+  <div class="lineage-detail" id="lineageDetail" aria-live="polite">
+    <div>
+      <div class="year" id="ldYear">—</div>
+      <span class="cat" id="ldCat">Pick a node</span>
+    </div>
+    <div>
+      <p class="name" id="ldName">Hover or click any dot above.</p>
+      <p class="desc" id="ldDesc">The earliest is Paivio in 1971; the most recent is this report. Most of the lineage sits between Bret Victor (2011) and the Distill hiatus (2021).</p>
+      <span class="src" id="ldSrc"></span>
+    </div>
+  </div>
+</section>
+
+<section id="tier" class="scene scene--widget">
+  <div class="scene-header">
+    <div class="eyebrow">II. Taxonomy — the load-bearing interactive</div>
+    <h2>Pick the tier your document earns.</h2>
+    <p class="lede">Most documents stay as markdown. The tier you need is determined by what your document does — length, citation density, whether comparisons or scenarios benefit from interaction, whether the reader's job is to read or to manipulate. Check what applies; the recommended tier highlights below.</p>
+  </div>
+
+  <div class="tier-wrap">
+    <div class="tier-ladder" id="tierLadder">
+      <div class="tier" data-tier="0"><div class="num">T0</div><div class="name">Plain markdown</div></div>
+      <div class="tier" data-tier="1"><div class="num">T1</div><div class="name">Polished prose article</div></div>
+      <div class="tier active" data-tier="2"><div class="num">T2</div><div class="name">HTML with sidenotes</div></div>
+      <div class="tier" data-tier="3"><div class="num">T3</div><div class="name">Explorable with live figures</div></div>
+      <div class="tier" data-tier="4"><div class="num">T4</div><div class="name">Visual / design atlas</div></div>
+      <div class="tier" data-tier="5"><div class="num">T5</div><div class="name">Custom playground</div></div>
+    </div>
+
+    <div class="tier-checks">
+      <label class="tier-check"><input type="checkbox" data-trigger="length"> <span>Length over ~5,000 words <span class="threshold">→ T2</span></span></label>
+      <label class="tier-check"><input type="checkbox" data-trigger="citations"> <span>Citations dense, evidence inspectable <span class="threshold">→ T2</span></span></label>
+      <label class="tier-check"><input type="checkbox" data-trigger="mechanisms"> <span>Mechanisms or scenarios where parameters teach <span class="threshold">→ T3</span></span></label>
+      <label class="tier-check"><input type="checkbox" data-trigger="comparisons"> <span>Tradeoffs or comparisons that benefit from interaction <span class="threshold">→ T3</span></span></label>
+      <label class="tier-check"><input type="checkbox" data-trigger="visuals"> <span>Reader's main job is to compare visual artifacts <span class="threshold">→ T4</span></span></label>
+      <label class="tier-check"><input type="checkbox" data-trigger="manipulate"> <span>Reader's primary verb is "manipulate," not "read" <span class="threshold">→ T5</span></span></label>
+    </div>
+
+    <div class="tier-result" id="tierResult">
+      <div>
+        <div class="label">Recommended</div>
+        <div class="value" id="tierName">HTML with sidenotes</div>
+        <div class="label" style="margin-top:0.7em">Cost</div>
+        <div class="value" id="tierCost" style="font-size:1em">Moderate</div>
+      </div>
+      <div>
+        <div class="label">Why this tier</div>
+        <p id="tierWhy" style="margin:0.3em 0 0.8em">Default for prose research articles. Long enough to need section structure; light enough that figures, if any, can be static SVG.</p>
+        <div class="label">Example precedents</div>
+        <p class="precedents" id="tierEx" style="margin:0.3em 0 0">Gwern essays. Tufte handouts. This very page.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="row" style="margin-top:1.5em">
+    <p>The thresholds compound. A 6,000-word research synthesis with dense citations sits at T2; the same document with a real tradeoff worth varying earns T3. A document where the reader's main job is to manipulate — a budget sandbox, a model explorer — jumps to T5 regardless of length.</p>
+    <aside class="sidenote">Source §7.1: "A document earns the next tier only when at least one of these is true." Each trigger is a floor, not a ceiling.</aside>
+  </div>
+</section>
+
+<section id="renderings" class="scene scene--widget">
+  <div class="scene-header">
+    <div class="eyebrow">III. Citations as inspectable trails</div>
+    <h2>Same paragraph, three citation styles.</h2>
+    <p class="lede">A markdown research document couples claims to sources via inline links. The reader can trust and continue, click out and lose context, or ignore. There is no in-place peek. Sidenotes solve this by rendering the citation in the margin alongside the claim. Below: the same paragraph, three renderings. Toggle to compare.</p>
+  </div>
+
+  <div class="modes" role="group" aria-label="Citation rendering style">
+    <button class="mode-btn" data-mode="inline" aria-pressed="false"><span class="key">A</span>Inline links</button>
+    <button class="mode-btn" data-mode="footnotes" aria-pressed="false"><span class="key">B</span>Numbered footnotes</button>
+    <button class="mode-btn" data-mode="sidenotes" aria-pressed="true"><span class="key">C</span>Tufte sidenotes</button>
+  </div>
+
+  <div class="demo" id="demo">
+    <!-- populated by JS -->
+  </div>
+
+  <p class="demo-caption">Same six citations, three placements. The inline mode interrupts the reading flow at every citation; the footnote mode preserves flow but defers inspection; the sidenote mode preserves both. The cost is one wide column instead of one narrow one — a tradeoff the source format cannot make at all.</p>
+</section>
+
+<section id="cargo" class="scene scene--widget">
+  <div class="scene-header">
+    <div class="eyebrow">IV. The cargo-cult test — the second load-bearing interactive</div>
+    <h2>Three sliders. One teaches.</h2>
+    <p class="lede">Generated explorables often include sliders that do no work. Below, three. Vote on each before you read the verdict — the act of committing makes the surprise (or its absence) legible.</p>
+  </div>
+
+  <div class="cargo-grid">
+
+    <div class="cargo-card good" data-card="good">
+      <div class="label">Slider A</div>
+      <svg class="cargo-svg" viewBox="0 0 200 120" data-svg="good"></svg>
+      <div class="slider-label">Bias threshold — minimum same-color neighbors needed</div>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="30" data-slider="good" aria-label="Bias threshold for slider A">
+        <span class="slider-val" id="goodVal">0.30</span>
+      </div>
+      <div class="vote-q">Does this slider teach?</div>
+      <div class="vote">
+        <button class="vote-btn" data-vote="good" data-answer="yes" aria-pressed="false">Yes</button>
+        <button class="vote-btn" data-vote="good" data-answer="no" aria-pressed="false">No</button>
+      </div>
+      <div class="verdict" id="goodVerdict">
+        <span class="mark">✓ Teaches</span>
+        Schelling's segregation model. Mild individual preferences (bias around 0.3) produce dramatic spatial sorting. The slider IS the argument — you can't see emergence without varying the parameter. The reader changes <em>bias threshold</em> to understand <em>how segregation emerges from individually mild preferences</em>.
+      </div>
+    </div>
+
+    <div class="cargo-card cosmetic" data-card="cosmetic">
+      <div class="label">Slider B</div>
+      <svg class="cargo-svg" viewBox="0 0 200 120" data-svg="cosmetic"></svg>
+      <div class="slider-label">Color palette warmth</div>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="50" data-slider="cosmetic" aria-label="Palette warmth for slider B">
+        <span class="slider-val" id="cosmeticVal">0.50</span>
+      </div>
+      <div class="vote-q">Does this slider teach?</div>
+      <div class="vote">
+        <button class="vote-btn" data-vote="cosmetic" data-answer="yes" aria-pressed="false">Yes</button>
+        <button class="vote-btn" data-vote="cosmetic" data-answer="no" aria-pressed="false">No</button>
+      </div>
+      <div class="verdict" id="cosmeticVerdict">
+        <span class="mark">✗ Cosmetic</span>
+        Same data, different paint. The slider re-colors the bars but reveals nothing about the underlying quantity. Fails the teaching test: the reader changes <em>color hue</em> to understand <em>color hue</em>. Cut it.
+      </div>
+    </div>
+
+    <div class="cargo-card broken" data-card="broken">
+      <div class="label">Slider C</div>
+      <svg class="cargo-svg" viewBox="0 0 200 120" data-svg="broken"></svg>
+      <div class="slider-label">Sensitivity — uncalibrated</div>
+      <div class="slider-row">
+        <input type="range" min="0" max="100" value="40" data-slider="broken" aria-label="Sensitivity for slider C">
+        <span class="slider-val" id="brokenVal">0.40</span>
+      </div>
+      <div class="vote-q">Does this slider teach?</div>
+      <div class="vote">
+        <button class="vote-btn" data-vote="broken" data-answer="yes" aria-pressed="false">Yes</button>
+        <button class="vote-btn" data-vote="broken" data-answer="no" aria-pressed="false">No</button>
+      </div>
+      <div class="verdict" id="brokenVerdict">
+        <span class="mark">✗ Disconnected</span>
+        The slider moves; the chart does not. Pure decoration — added because someone thought a slider should be there. The most common cargo-cult failure in agent-generated explorables. The label hints at meaning ("sensitivity") that has no implementation behind it.
+      </div>
+    </div>
+
+  </div>
+
+  <div class="row" style="margin-top:2em">
+    <p>The pattern generalizes. Every interactive control should answer a specific reader question. Remove a control if no question is bound to it. Static typography beats dead motion. The exception: when the thesis is about responsiveness or transformation — segregation emerging from preference, a watch escapement releasing energy — interaction is mandatory because you cannot argue responsiveness typographically.</p>
+    <aside class="sidenote">Bret Victor's warning, from <em>Explorable Explanations</em> (2011): "It's tempting to be impressed by the novelty of an interactive widget... but the interactivity itself is not really the point."</aside>
+  </div>
+</section>
+
+<section id="confidence" class="scene scene--widget">
+  <div class="scene-header">
+    <div class="eyebrow">V. The confidence surface</div>
+    <h2>Every claim, tagged.</h2>
+    <p class="lede">Markdown buries calibration in parentheticals and adjectives. Tags surface it. Below: representative claims from the report, tagged FINDING (cited primary), INFERENCE (the agent's reasoning), HYPOTHESIS (anecdotally suggested), or OPEN (no controlled evidence located). Filter to see the shape of the argument.</p>
+  </div>
+
+  <div class="conf-controls">
+    <span class="legend-label">Filter</span>
+    <span class="chip" data-conf="all" aria-pressed="true">All</span>
+    <span class="chip" data-conf="finding" aria-pressed="false" style="border-color:var(--finding);color:var(--finding)">Finding</span>
+    <span class="chip" data-conf="inference" aria-pressed="false" style="border-color:var(--inference);color:var(--inference)">Inference</span>
+    <span class="chip" data-conf="hypothesis" aria-pressed="false" style="border-color:var(--hypothesis);color:var(--hypothesis)">Hypothesis</span>
+    <span class="chip" data-conf="open" aria-pressed="false" style="border-color:var(--open);color:var(--open)">Open</span>
+  </div>
+
+  <div id="confList">
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">Markdown was created by John Gruber in 2004, with Aaron Swartz as primary collaborator. The explicit design goal: "an easy-to-read, easy-to-write plain text format" that converts to valid HTML.</p><span class="src">Markdown — Wikipedia; Anil Dash, "How Markdown took over the world"</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">CommonMark, launched in 2014 by John MacFarlane, Jeff Atwood, and others, provides a rigorous specification with a 500+ test conformance suite. GitHub Flavored Markdown was formalized in 2017 as a strict superset.</p><span class="src">commonmark.org; Coding Horror, "Standard Markdown is now Common Markdown"</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">The phrase "explorable explanation" was popularized by Bret Victor's 2011 essay of the same name. The term had appeared in passing in a 1994 paper by Peter Brusilovsky, but Victor gave it a definition and a practice.</p><span class="src">Bret Victor, <em>Explorable Explanations</em>; Wikipedia</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">Distill announced indefinite hiatus on July 2, 2021. Editors named the cause directly: "the primary bottleneck is the amount of effort it takes to produce these articles and the unusual combination of scientific and design expertise required."</p><span class="src">Distill Hiatus, distill.pub/2021/distill-hiatus/</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">Amit Patel has run redblobgames.com since 1995, writing interactive tutorials on game-development algorithms — A* and Dijkstra pathfinding, hexagonal grid math, polygonal map generation — since 2007.</p><span class="src">redblobgames.com; Five Year Mission, simblob.blogspot.com</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">OpenAI's Deep Research output is "a structured report with citations or source links" delivered "as a report within the chat." Reports are downloadable as Markdown, Word, or PDF.</p><span class="src">openai.com/index/introducing-deep-research</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">OpenAI itself notes Deep Research "currently shows weakness in confidence calibration, often failing to convey uncertainty accurately" and "may struggle with distinguishing authoritative information from rumors."</p><span class="src">openai.com/index/introducing-deep-research</span></div></div>
+
+    <div class="conf-claim" data-conf="finding"><span class="conf-tag finding">Finding</span><div><p class="text">The Pudding's editorial work is funded by client work for Google, YouTube, Netflix, and Kickstarter. Each piece typically takes about a month from idea to publication.</p><span class="src">Nieman Lab; Brandwatch interview</span></div></div>
+
+    <div class="conf-claim" data-conf="inference"><span class="conf-tag inference">Inference</span><div><p class="text">Sidenotes are the single highest-value HTML feature for citation-dense documents. The rest of HTML's affordances — toggles, sliders, comparisons — are conditional on having a question that needs them. Sidenotes are not.</p><span class="src">Reasoning from §3.3 and §4.2; not a primary citation</span></div></div>
+
+    <div class="conf-claim" data-conf="inference"><span class="conf-tag inference">Inference</span><div><p class="text">Distill's hiatus is the strongest single piece of evidence against unconditional advocacy for explorable HTML artifacts. If a Google-backed effort with elite contributors burned out producing them by hand, the cost of production has to be radically lowered before the form can scale.</p><span class="src">Reasoning from Distill Hiatus</span></div></div>
+
+    <div class="conf-claim" data-conf="inference"><span class="conf-tag inference">Inference</span><div><p class="text">The pedagogical claim of <em>Parable of the Polygons</em> — that an interactive system can teach an emergent phenomenon more durably than prose — is more demonstration than established result. The press response was warm; no controlled comparison against equivalent prose has been located.</p><span class="src">Reasoning from §1.2; press reception via Wikipedia</span></div></div>
+
+    <div class="conf-claim" data-conf="inference"><span class="conf-tag inference">Inference</span><div><p class="text">The repeated effort to <em>reduce</em> authoring cost — Idyll, Fidyll, Observable, MDX — is itself evidence that the format's main weakness is cost, not capability. Capability has been adequate since 2014; cost has not.</p><span class="src">Reasoning from §1.7</span></div></div>
+
+    <div class="conf-claim" data-conf="inference"><span class="conf-tag inference">Inference</span><div><p class="text">The form may fit learning but not decision documents. Twenty years after Victor's manifesto, the canonical examples are still pedagogical (Polygons, Ciechanowski, Red Blob Games). There is no widely cited explorable strategy memo, product research synthesis, or competitive analysis.</p><span class="src">Reasoning from §10</span></div></div>
+
+    <div class="conf-claim" data-conf="hypothesis"><span class="conf-tag hypothesis">Hypothesis</span><div><p class="text">Many readers stop at the executive summary on long agent-generated reports. Anecdotal evidence (Twitter threads on Deep Research, criticism of "shallow depth," tooling that converts reports for re-formatting) suggests read-through is poor.</p><span class="src">Anecdotal — Joe Youngblood on X; criticism threads</span></div></div>
+
+    <div class="conf-claim" data-conf="hypothesis"><span class="conf-tag hypothesis">Hypothesis</span><div><p class="text">Tier-3 explorables become economically viable at agent-scale only when generation cost drops by an order of magnitude relative to Distill-era hand-authoring. Below that, the cost-per-artifact still favors Tier 2.</p><span class="src">Inference from §1.3 and §11; not benchmarked</span></div></div>
+
+    <div class="conf-claim" data-conf="open"><span class="conf-tag open">Open</span><div><p class="text">No controlled study comparing read-through and comprehension on a long agent-generated research report rendered as (a) plain markdown vs. (b) HTML with sidenotes vs. (c) full explorable has been published.</p><span class="src">Surveyed; none located</span></div></div>
+
+    <div class="conf-claim" data-conf="open"><span class="conf-tag open">Open</span><div><p class="text">No published telemetry on read-through rates for ChatGPT or Gemini Deep Research markdown reports past the executive summary. OpenAI presumably has the data; it has not been released.</p><span class="src">Not published</span></div></div>
+
+    <div class="conf-claim" data-conf="open"><span class="conf-tag open">Open</span><div><p class="text">No systematic audit of cargo-culted interactivity in agent-generated explorables. What percentage of widgets fail the teaching test? Anecdotally, most. No count exists.</p><span class="src">Surveyed; none located</span></div></div>
+
+    <div class="conf-claim" data-conf="open"><span class="conf-tag open">Open</span><div><p class="text">No comparative effectiveness study of Tufte sidenotes vs. inline citations vs. footnotes on evidence-inspection behavior in long research documents. Gwern surveys the design space; no controlled trial exists.</p><span class="src">Gwern, gwern.net/sidenote — survey, not study</span></div></div>
+
+    <div class="conf-claim" data-conf="open"><span class="conf-tag open">Open</span><div><p class="text">Whether longitudinal decay rate of interactive artifacts (broken JS, dead data feeds, version drift) outweighs their initial reading benefit. No audit of Distill's 2016–2021 corpus in 2026 has been published.</p><span class="src">Surveyed; none located</span></div></div>
+  </div>
+
+  <p class="conf-stats" id="confStats">20 claims · 8 finding · 5 inference · 2 hypothesis · 5 open</p>
+
+  <div class="row" style="margin-top:2em">
+    <p>The shape of an honest research synthesis is roughly this. Findings outnumber inferences; inferences outnumber hypotheses; the open questions are explicit. A markdown rendering buries this gradient in adjective choice ("clearly," "likely," "may"). The HTML rendering surfaces it as a first-class object the reader can filter.</p>
+    <aside class="sidenote">The source's own §6.6: "Claims are first-class objects, not buried in prose paragraphs. Evidence is attached to claims, inspectable in place. Confidence is rendered visually next to each claim."</aside>
+  </div>
+</section>
+
+<section id="closing" class="scene">
+  <div class="scene-header">
+    <div class="eyebrow">VI. The honest synthesis</div>
+    <h2>Most agent outputs should still be markdown.</h2>
+  </div>
+
+  <div class="row">
+    <p>The default is correct. Markdown is portable, plain-text, version-controllable, token-efficient, and well-represented in LLM training data. For working notes, pipeline outputs, READMEs, agent-to-agent handoff, and prose under ~2,500 words, the default should not be displaced.</p>
+    <aside class="sidenote">A self-reinforcing loop: agents read markdown, emit markdown, train on markdown, handle markdown better. HTML has no such loop.</aside>
+  </div>
+
+  <div class="row">
+    <p>A specific, narrow class — long deep-research, synthesis, planning, strategy — has structural properties (length, citation density, comparisons, scenarios, uncertainty, mechanisms) that markdown cannot adequately surface to a human reader. For that class, a prose-first HTML article with sidenotes and judiciously placed live controls does work that markdown cannot.</p>
+    <aside class="sidenote">"Structure trapped in prose" — the agent built comparisons, confidence gradients, evidence chains, then flattened them back into paragraphs. The reader has to reconstruct what the machine could have rendered.</aside>
+  </div>
+
+  <div class="row">
+    <p>The Distill hiatus is the cautionary tale: production cost is the binding constraint, and prettier-but-empty artifacts are worse than the markdown they replaced. The right response is neither "always markdown" nor "always HTML." It is a graded taxonomy with explicit thresholds, an evaluation rubric that any candidate explorable must pass, and an honest accounting of what the form does <em>not</em> solve.</p>
+    <aside class="sidenote">The five-gate review and ten-axis rubric in §9 are designed to fail a candidate explorable until each axis is at least neutral against the markdown baseline. Any zero on any axis: revert.</aside>
+  </div>
+
+  <div class="row">
+    <p>The critical empirical question — whether long agent-generated reports actually get read, and whether HTML versions get read more — remains open. Until that evidence arrives, the case should be made tier by tier, document by document, with skepticism about decorative interactivity and respect for the structural reasons markdown won.</p>
+    <aside class="sidenote">The Open tag in §V exists for this kind of claim. Six Open items in the source, all empirical, all unanswered.</aside>
+  </div>
+
+  <div class="closing-coda">
+    <div class="label">This artifact, labeled honestly</div>
+    <dl>
+      <dt>Source</dt>
+      <dd>~12,000 words of markdown research synthesis. Tier-3-eligible by the report's own taxonomy: long, citation-dense, comparison-heavy, with parameter-driven structure (the tier ladder).</dd>
+      <dt>Rendering</dt>
+      <dd>Tier 3. Six scenes, six interactive moments, single static HTML file.</dd>
+      <dt>Thesis-carrying interactives</dt>
+      <dd><em>Tier selector</em> (the report's central argument as a usable artifact). <em>Cargo-cult panel</em> (proves §5 by direct experience). Two.</dd>
+      <dt>Scaffolding interactives</dt>
+      <dd><em>Lineage timeline.</em> <em>Three-rendering toggle.</em> <em>Confidence filter.</em> <em>Sidenotes throughout.</em></dd>
+      <dt>What this artifact does not solve</dt>
+      <dd>Whether long agent-generated reports get read more in this form than in markdown. The empirical question remains open. The artifact is a hypothesis, not a result.</dd>
+    </dl>
+  </div>
+</section>
+
+<footer class="colophon">
+  Source: <span class="src">compass_artifact_wf-3c36ee6a-26c2-4f47-8c7a-11864ed5fad9_text_markdown.md</span> · Rendered with the <span class="src">/explorable</span> skill descended from Bret Victor (2011), Vi Hart and Nicky Case (2014), Distill (2016–2021), Bartosz Ciechanowski, Sam Rose, Red Blob Games, Tufte CSS by Dave Liepmann, and Gwern's sidenote survey. Single file, no build step, no external dependencies, vanilla HTML/CSS/SVG/JS. Voice preservation by design — Zinsser pass on the body prose; the source's <span class="src">[FINDING]</span>/<span class="src">[INFERENCE]</span>/<span class="src">[HYPOTHESIS]</span>/<span class="src">[OPEN]</span> tagging preserved as the V. Confidence surface.
+</footer>
+
+</article>
+
+<script>
+'use strict';
+
+// =====================================================
+// Lineage timeline
+// =====================================================
+const LINEAGE = [
+  {year:1971, cat:'theory', name:'Paivio — Dual Coding Theory', desc:'Verbal and nonverbal information are encoded through separate mental channels; engaging both improves recall.', src:'Paivio, Imagery and Verbal Processes (1971, 1986)'},
+  {year:1983, cat:'theory', name:'Tufte — The Visual Display of Quantitative Information', desc:'Data-ink ratio, small multiples, sparklines. The text/figure integration that Tufte CSS would later port to the web.', src:'Edward Tufte, 1983'},
+  {year:1988, cat:'theory', name:'Sweller — Cognitive Load Theory', desc:'Working memory as finite bottleneck. Distinguishes intrinsic, extraneous, and germane load. Decorative interactivity adds extraneous load.', src:'John Sweller, 1988'},
+  {year:1994, cat:'theory', name:'Brusilovsky — first use of "explorable explanation"', desc:'The phrase appears in passing in a paper on adaptive hypertext. No follow-up corpus until Victor.', src:'Brusilovsky, 1994'},
+  {year:2004, cat:'tools', name:'Gruber + Swartz — Markdown', desc:'"An easy-to-read, easy-to-write plain text format" that converts to valid HTML. The default for two decades of plain-text writing on the web.', src:'daringfireball.net/projects/markdown'},
+  {year:2006, cat:'theory', name:'Nielsen — F-shaped reading pattern', desc:'Eye-tracking shows users scan webpages in an F-shape. NN/g characterizes this as a failure mode of poor information design — preventable, not inherent.', src:'nngroup.com (2006, revisited 2017)'},
+  {year:2011, cat:'publications', name:'Victor — Explorable Explanations', desc:'"A written argument whose assertions are backed by explorable computational models." Defines authored, readable-without-interaction, multi-level reading. The lineage’s north star.', src:'worrydream.com/ExplorableExplanations'},
+  {year:2014, cat:'publications', name:'Hart + Case — Parable of the Polygons', desc:'The canonical playable post. Schelling segregation as a slider-driven simulation. Cites Victor and Bogost’s "procedural rhetoric."', src:'ncase.me/polygons'},
+  {year:2014, cat:'tools', name:'CommonMark', desc:'Rigorous spec for Markdown by MacFarlane, Atwood, et al. 500+ test conformance suite. Ends a decade of divergent dialect drift.', src:'commonmark.org'},
+  {year:2016, cat:'publications', name:'Distill launches', desc:'Peer-reviewed academic journal for ML research authored as HTML with explicit interactive-media mandate. Goh on momentum, Olah et al. on feature visualization, Circuits thread.', src:'distill.pub'},
+  {year:2017, cat:'publications', name:'The Pudding launches', desc:'Visual journalism studio. Svelte, D3, Mapbox. Each piece ~one month idea-to-publication. Editorial funded by client work — the form does not pay for itself directly.', src:'pudding.cool'},
+  {year:2018, cat:'tools', name:'Idyll — Conlen + Heer (UIST)', desc:'Markup language for interactive documents. Lowers the cost of writing in HTML+JS. Repeatedly iterated (Fidyll, 2022) to keep cutting cost.', src:'idyll-lang.org'},
+  {year:2018, cat:'tools', name:'Observable launches', desc:'Reactive JavaScript notebooks by Mike Bostock (D3). Cells re-execute when dependencies change — the runtime that makes live figures cheap to author.', src:'observablehq.com'},
+  {year:2020, cat:'theory', name:'Hohman et al. — Communicating with Interactive Articles', desc:'Distill paper synthesizing the case from education, journalism, infovis. Authors note the empirical case is suggestive, not conclusive.', src:'distill.pub/2020/communicating-with-interactive-articles'},
+  {year:2021, cat:'publications', name:'Distill goes on hiatus', desc:'"The primary bottleneck is the amount of effort it takes to produce these articles and the unusual combination of scientific and design expertise required." The cautionary tale.', src:'distill.pub/2021/distill-hiatus'},
+  {year:2025, cat:'tools', name:'OpenAI Deep Research', desc:'Long-form agent research as final artifact. Output is "a structured report with citations" delivered "as a report within the chat." Markdown is the assumed end state.', src:'openai.com/index/introducing-deep-research'},
+  {year:2026, cat:'publications', name:'This report', desc:'A long markdown synthesis arguing that long markdown syntheses are sometimes the wrong format. Rendered, with reluctance, in its own argued-for form.', src:'compass_artifact_wf-3c36ee6a (2026)'},
+];
+
+(function lineage(){
+  const svg = document.querySelector('.lineage-svg');
+  if(!svg) return;
+  const dots = svg.querySelector('#dots');
+  const labels = svg.querySelector('#labels');
+  const ticks = svg.querySelector('#ticks');
+  const X0 = 30, X1 = 730, Y = 160;
+  const yMin = 1970, yMax = 2030;
+  const x = (yr)=> X0 + ((yr-yMin)/(yMax-yMin)) * (X1-X0);
+
+  // Year ticks
+  for(let y0 = 1970; y0 <= 2030; y0 += 10){
+    const xt = x(y0);
+    const t = document.createElementNS('http://www.w3.org/2000/svg','line');
+    t.setAttribute('x1',xt); t.setAttribute('x2',xt);
+    t.setAttribute('y1',Y); t.setAttribute('y2',Y+5);
+    t.setAttribute('stroke','currentColor'); t.setAttribute('opacity','0.3');
+    ticks.appendChild(t);
+    const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+    lbl.setAttribute('x',xt); lbl.setAttribute('y',Y+18);
+    lbl.setAttribute('text-anchor','middle');
+    lbl.textContent = y0;
+    ticks.appendChild(lbl);
+  }
+  // Decade rule lines
+  for(let y0 = 1980; y0 <= 2020; y0 += 10){
+    const xt = x(y0);
+    const r = document.createElementNS('http://www.w3.org/2000/svg','line');
+    r.setAttribute('x1',xt); r.setAttribute('x2',xt);
+    r.setAttribute('y1',30); r.setAttribute('y2',Y);
+    r.setAttribute('class','lineage-rule');
+    ticks.appendChild(r);
+  }
+
+  const catColor = {theory:'var(--hypothesis)', tools:'var(--html)', publications:'var(--accent)'};
+  const yByCat = {theory:50, tools:90, publications:130};
+  // Stagger same-year items vertically to avoid overlap
+  const yearCounts = {};
+  LINEAGE.forEach(ev=>{
+    const key = ev.year + ev.cat;
+    yearCounts[key] = (yearCounts[key]||0) + 1;
+  });
+
+  const dotEls = [];
+  LINEAGE.forEach((ev, i)=>{
+    const cx = x(ev.year);
+    const cy = yByCat[ev.cat];
+    const dot = document.createElementNS('http://www.w3.org/2000/svg','circle');
+    dot.setAttribute('cx',cx); dot.setAttribute('cy',cy);
+    dot.setAttribute('r',6);
+    dot.setAttribute('fill',catColor[ev.cat]);
+    dot.setAttribute('class','event-dot');
+    dot.setAttribute('data-cat',ev.cat);
+    dot.setAttribute('data-i',i);
+    dot.setAttribute('tabindex','0');
+    dot.setAttribute('role','button');
+    dot.setAttribute('aria-label',`${ev.year}: ${ev.name}`);
+    dots.appendChild(dot);
+    dotEls.push(dot);
+
+    // Year label above dot
+    const yt = document.createElementNS('http://www.w3.org/2000/svg','text');
+    yt.setAttribute('x',cx); yt.setAttribute('y',cy-10);
+    yt.setAttribute('text-anchor','middle');
+    yt.setAttribute('class','event-label');
+    yt.textContent = ev.year;
+    labels.appendChild(yt);
+    dot.dataset.label = labels.children.length-1;
+  });
+
+  function activate(i){
+    dotEls.forEach((d,j)=>{
+      d.classList.toggle('active', j===i);
+      const lblIdx = +d.dataset.label;
+      const lbl = labels.children[lblIdx];
+      if(lbl) lbl.classList.toggle('show', j===i);
+    });
+    const ev = LINEAGE[i];
+    document.getElementById('ldYear').textContent = ev.year;
+    document.getElementById('ldCat').textContent = ev.cat;
+    document.getElementById('ldName').textContent = ev.name;
+    document.getElementById('ldDesc').textContent = ev.desc;
+    document.getElementById('ldSrc').textContent = ev.src;
+  }
+
+  dotEls.forEach((d,i)=>{
+    d.addEventListener('mouseenter',()=>activate(i));
+    d.addEventListener('focus',()=>activate(i));
+    d.addEventListener('click',()=>activate(i));
+    d.addEventListener('keydown',(e)=>{
+      if(e.key==='Enter'||e.key===' '){e.preventDefault();activate(i);}
+    });
+  });
+
+  // Filter chips
+  let activeCats = new Set(['all']);
+  document.querySelectorAll('.lineage-controls .chip').forEach(chip=>{
+    chip.addEventListener('click',()=>{
+      const cat = chip.dataset.cat;
+      if(cat==='all'){
+        activeCats = new Set(['all']);
+      } else {
+        activeCats.delete('all');
+        if(activeCats.has(cat)){
+          activeCats.delete(cat);
+          if(activeCats.size===0) activeCats.add('all');
+        } else {
+          activeCats.add(cat);
+        }
+      }
+      document.querySelectorAll('.lineage-controls .chip').forEach(c=>{
+        c.setAttribute('aria-pressed', activeCats.has(c.dataset.cat) ? 'true' : 'false');
+      });
+      dotEls.forEach(d=>{
+        const visible = activeCats.has('all') || activeCats.has(d.dataset.cat);
+        d.classList.toggle('dim', !visible);
+      });
+    });
+  });
+
+  // Default activation: Victor 2011
+  activate(LINEAGE.findIndex(e=>e.year===2011));
+})();
+
+// =====================================================
+// Tier selector
+// =====================================================
+const TIERS = [
+  {n:0, name:'Plain markdown', cost:'Trivial', why:'Working notes, pipeline outputs, READMEs, PR descriptions, agent-to-agent handoff. The default for short prose under ~2,500 words.', ex:'GitHub READMEs. Agent logs. This conversation, before /explorable.'},
+  {n:1, name:'Polished prose article', cost:'Low', why:'Essays, op-eds, narrative explainers under ~2,500 words. No comparisons or mechanisms. Reader will read linearly.', ex:'Most blog posts. Substack drafts. Single-author opinion pieces.'},
+  {n:2, name:'HTML with sidenotes', cost:'Moderate', why:'Long synthesis or research documents (5K–20K words). Citations matter; uncertainty matters. Reader needs to inspect, not just read. No parameter exploration needed.', ex:'Gwern essays. Tufte handouts. This very page.'},
+  {n:3, name:'Explorable with live figures', cost:'High', why:'Mechanism explanations. Tradeoff analyses with real parameters. Scenarios where assumptions can be varied. Documents where the reader benefits from running counterfactuals.', ex:'Ciechanowski. Red Blob Games. Distill articles. Parable of the Polygons.'},
+  {n:4, name:'Visual / design atlas', cost:'High', why:'Design research. Product comparisons. Visual taxonomies. Cases where appearance is the content. Generated images allowed only with explicit non-evidence labels.', ex:'The Pudding visual essays. Design system documentation. Architectural surveys.'},
+  {n:5, name:'Custom playground', cost:'Very high', why:'Reader’s task is to manipulate, not read — budget sandbox, model explorer, parameter optimizer. Article-as-application.', ex:'Observable notebooks. Bret Victor’s Scrubbing Calculator. Bespoke decision tools.'},
+];
+
+(function tier(){
+  const checks = document.querySelectorAll('.tier-check input');
+  const tiers = document.querySelectorAll('.tier');
+  const nameEl = document.getElementById('tierName');
+  const costEl = document.getElementById('tierCost');
+  const whyEl = document.getElementById('tierWhy');
+  const exEl = document.getElementById('tierEx');
+
+  const triggerToTier = {
+    length: 2, citations: 2, mechanisms: 3, comparisons: 3, visuals: 4, manipulate: 5,
+  };
+
+  function recompute(){
+    let max = 1;
+    let any = false;
+    checks.forEach(c=>{
+      if(c.checked){
+        any = true;
+        max = Math.max(max, triggerToTier[c.dataset.trigger]);
+      }
+    });
+    if(!any) max = 2;
+    const t = TIERS[max];
+    tiers.forEach(el=>{
+      el.classList.toggle('active', +el.dataset.tier === max);
+    });
+    nameEl.textContent = t.name;
+    costEl.textContent = t.cost;
+    whyEl.textContent = t.why;
+    exEl.textContent = t.ex;
+  }
+
+  checks.forEach(c=>c.addEventListener('change', recompute));
+  tiers.forEach(t=>t.addEventListener('click',()=>{
+    // Clicking a tier directly previews it without changing checks
+    const n = +t.dataset.tier;
+    tiers.forEach(el=>el.classList.toggle('active', +el.dataset.tier === n));
+    const tt = TIERS[n];
+    nameEl.textContent = tt.name;
+    costEl.textContent = tt.cost;
+    whyEl.textContent = tt.why;
+    exEl.textContent = tt.ex;
+  }));
+
+  recompute();
+})();
+
+// =====================================================
+// Three renderings demo
+// =====================================================
+const DEMO_CITATIONS = [
+  {key:'paivio', label:'Wikipedia', src:'en.wikipedia.org/wiki/Dual-coding_theory'},
+  {key:'mayer', label:'Didau (2024)', src:'daviddidau.substack.com/p/the-dual-coding-delusion'},
+  {key:'sweller', label:'ibid.', src:'as Mayer'},
+  {key:'nielsen', label:'NN/g (2006/2017)', src:'nngroup.com/articles/f-shaped-pattern-reading-web-content'},
+  {key:'hohman', label:'Hohman et al. (2020)', src:'distill.pub/2020/communicating-with-interactive-articles'},
+  {key:'distill', label:'Distill Hiatus (2021)', src:'distill.pub/2021/distill-hiatus'},
+];
+
+const DEMO_PARAGRAPH = [
+  {text:'The empirical scaffolding for "use both words and visuals" comes from several traditions. '},
+  {text:'Allan Paivio (1971) proposed dual-coding: verbal and nonverbal information are encoded through separate mental channels.', cite:'paivio'},
+  {text:' Richard Mayer’s Cognitive Theory of Multimedia Learning operationalized Paivio into design principles — the modality, coherence, and redundancy principles.', cite:'mayer'},
+  {text:' John Sweller’s Cognitive Load Theory treats working memory as a finite bottleneck and distinguishes intrinsic, extraneous, and germane load.', cite:'sweller'},
+  {text:' Jakob Nielsen’s eye-tracking studies showed users scan webpages in an F-shape — though NN/g themselves note the F-pattern is a failure mode of poor information design, not an inherent reading behavior.', cite:'nielsen'},
+  {text:' Hohman, Conlen, Heer, and Chau’s synthesis argued interactive articles "have been shown to be more engaging" and to "help improve recall and learning."', cite:'hohman'},
+  {text:' Distill’s 2021 hiatus complicates the picture: the editors named production cost, not capability, as the bottleneck.', cite:'distill'},
+];
+
+(function renderings(){
+  const buttons = document.querySelectorAll('.mode-btn');
+  const demo = document.getElementById('demo');
+  if(!demo) return;
+  const citeMap = {}; DEMO_CITATIONS.forEach(c=>citeMap[c.key]=c);
+
+  function renderInline(){
+    let html = '<p>';
+    DEMO_PARAGRAPH.forEach(seg=>{
+      html += seg.text;
+      if(seg.cite){
+        const c = citeMap[seg.cite];
+        html += ` <a class="cite" href="https://${c.src}" onclick="return false">(${c.label})</a>`;
+      }
+    });
+    html += '</p>';
+    demo.innerHTML = html;
+  }
+
+  function renderFootnotes(){
+    let html = '<p>';
+    let n = 0;
+    const fns = [];
+    DEMO_PARAGRAPH.forEach(seg=>{
+      html += seg.text;
+      if(seg.cite){
+        n++;
+        const c = citeMap[seg.cite];
+        html += `<a class="fn" href="#fn-${n}">${n}</a>`;
+        fns.push(`<li><span class="src">${c.label}</span> — ${c.src}</li>`);
+      }
+    });
+    html += '</p><div class="footnotes"><ol>'+fns.join('')+'</ol></div>';
+    demo.innerHTML = html;
+  }
+
+  function renderSidenotes(){
+    // Build a row layout: paragraph on left, sidenotes stacked on right keyed visually to citations
+    let pHtml = '<p>';
+    let sHtml = '';
+    let n = 0;
+    DEMO_PARAGRAPH.forEach(seg=>{
+      pHtml += seg.text;
+      if(seg.cite){
+        n++;
+        const c = citeMap[seg.cite];
+        pHtml += `<a class="fn" href="#sn-${n}">${n}</a>`;
+        sHtml += `<div class="sn-block"><sup>${n}</sup> ${c.label}. <span class="src">${c.src}</span></div>`;
+      }
+    });
+    pHtml += '</p>';
+    demo.innerHTML = `<div class="demo-row"><div>${pHtml}</div><div class="sn">${sHtml}</div></div>`;
+  }
+
+  function setMode(mode){
+    buttons.forEach(b=>b.setAttribute('aria-pressed', b.dataset.mode===mode ? 'true':'false'));
+    if(mode==='inline') renderInline();
+    else if(mode==='footnotes') renderFootnotes();
+    else renderSidenotes();
+  }
+
+  buttons.forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.mode)));
+  setMode('sidenotes');
+
+  // Keyboard: A/B/C
+  document.addEventListener('keydown',(e)=>{
+    if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA') return;
+    if(!document.getElementById('renderings').getBoundingClientRect) return;
+    const r = document.getElementById('renderings').getBoundingClientRect();
+    const inView = r.top < window.innerHeight && r.bottom > 0;
+    if(!inView) return;
+    if(e.key==='a'||e.key==='A') setMode('inline');
+    else if(e.key==='b'||e.key==='B') setMode('footnotes');
+    else if(e.key==='c'||e.key==='C') setMode('sidenotes');
+  });
+})();
+
+// =====================================================
+// Cargo-cult sliders
+// =====================================================
+(function cargo(){
+  // Schelling: small grid, deterministic seed, recomputed on slider change.
+  const W = 18, H = 10;
+
+  function seededRand(seed){
+    let s = seed;
+    return function(){
+      s = (s * 1664525 + 1013904223) | 0;
+      return ((s >>> 0) / 4294967296);
+    };
+  }
+
+  function initialCells(){
+    const rng = seededRand(42);
+    const cells = new Array(W*H);
+    for(let i=0;i<cells.length;i++){
+      const r = rng();
+      if(r < 0.10) cells[i] = 0;
+      else if(r < 0.55) cells[i] = 1;
+      else cells[i] = 2;
+    }
+    return cells;
+  }
+
+  function neighbors(idx){
+    const x = idx % W, y = (idx - x) / W;
+    const out = [];
+    for(let dy=-1; dy<=1; dy++) for(let dx=-1; dx<=1; dx++){
+      if(dx===0&&dy===0) continue;
+      const nx=x+dx, ny=y+dy;
+      if(nx<0||nx>=W||ny<0||ny>=H) continue;
+      out.push(ny*W+nx);
+    }
+    return out;
+  }
+
+  function happy(cells, idx, threshold){
+    const c = cells[idx];
+    if(c===0) return true;
+    const ns = neighbors(idx);
+    let same=0, total=0;
+    for(const n of ns){
+      if(cells[n]===0) continue;
+      total++;
+      if(cells[n]===c) same++;
+    }
+    if(total===0) return true;
+    return (same/total) >= threshold;
+  }
+
+  function schelling(threshold){
+    const cells = initialCells();
+    const rng = seededRand(1729 + Math.floor(threshold*1000));
+    for(let iter=0; iter<50; iter++){
+      const empty=[], unhappy=[];
+      for(let i=0;i<cells.length;i++){
+        if(cells[i]===0) empty.push(i);
+        else if(!happy(cells,i,threshold)) unhappy.push(i);
+      }
+      if(unhappy.length===0) break;
+      // Fisher-Yates with seeded rng
+      for(let i=empty.length-1;i>0;i--){
+        const j = Math.floor(rng()*(i+1));
+        [empty[i],empty[j]] = [empty[j],empty[i]];
+      }
+      for(let i=unhappy.length-1;i>0;i--){
+        const j = Math.floor(rng()*(i+1));
+        [unhappy[i],unhappy[j]] = [unhappy[j],unhappy[i]];
+      }
+      const moves = Math.min(empty.length, unhappy.length);
+      for(let m=0; m<moves; m++){
+        cells[empty[m]] = cells[unhappy[m]];
+        cells[unhappy[m]] = 0;
+      }
+    }
+    return cells;
+  }
+
+  const goodSvg = document.querySelector('[data-svg="good"]');
+  const cosmeticSvg = document.querySelector('[data-svg="cosmetic"]');
+  const brokenSvg = document.querySelector('[data-svg="broken"]');
+
+  function renderGood(threshold){
+    const cells = schelling(threshold);
+    const cellW = 200/W, cellH = 120/H;
+    let html = '';
+    for(let i=0;i<cells.length;i++){
+      const x = (i%W)*cellW;
+      const y = Math.floor(i/W)*cellH;
+      const c = cells[i];
+      let fill = 'transparent';
+      if(c===1) fill = 'var(--md)';
+      else if(c===2) fill = 'var(--html)';
+      html += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${(cellW-0.6).toFixed(2)}" height="${(cellH-0.6).toFixed(2)}" fill="${fill}" rx="1"/>`;
+    }
+    goodSvg.innerHTML = html;
+  }
+
+  // Cosmetic and broken: simple bar chart, fixed data
+  const BARS = [42, 58, 35, 71, 50];
+  function renderBars(svg, hue, scale){
+    const padY = 14, padX = 10;
+    const w = (200 - padX*2) / BARS.length;
+    let html = '';
+    BARS.forEach((v,i)=>{
+      const h = (v * (scale||1)) / 100 * (120-padY*2);
+      const x = padX + i*w;
+      const y = 120 - padY - h;
+      const fill = `hsl(${20 + hue*200}, 35%, ${30 + hue*30}%)`;
+      html += `<rect x="${x.toFixed(2)}" y="${y.toFixed(2)}" width="${(w-3).toFixed(2)}" height="${h.toFixed(2)}" fill="${fill}" rx="1"/>`;
+    });
+    // axis line
+    html += `<line x1="${padX}" y1="${120-padY}" x2="${200-padX}" y2="${120-padY}" stroke="var(--rule)" stroke-width="1"/>`;
+    svg.innerHTML = html;
+  }
+
+  // Initial render
+  renderGood(0.30);
+  renderBars(cosmeticSvg, 0.5, 1);
+  renderBars(brokenSvg, 0.3, 1);
+
+  // Sliders
+  const goodSlider = document.querySelector('[data-slider="good"]');
+  const cosmeticSlider = document.querySelector('[data-slider="cosmetic"]');
+  const brokenSlider = document.querySelector('[data-slider="broken"]');
+
+  goodSlider.addEventListener('input',()=>{
+    const v = goodSlider.value/100;
+    document.getElementById('goodVal').textContent = v.toFixed(2);
+    renderGood(v);
+  });
+  cosmeticSlider.addEventListener('input',()=>{
+    const v = cosmeticSlider.value/100;
+    document.getElementById('cosmeticVal').textContent = v.toFixed(2);
+    renderBars(cosmeticSvg, v, 1);
+  });
+  brokenSlider.addEventListener('input',()=>{
+    const v = brokenSlider.value/100;
+    document.getElementById('brokenVal').textContent = v.toFixed(2);
+    // intentionally does nothing to the chart
+  });
+
+  // Vote buttons
+  document.querySelectorAll('.vote-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const card = btn.dataset.vote;
+      // Mark this btn pressed, unmark sibling
+      document.querySelectorAll(`[data-vote="${card}"]`).forEach(b=>{
+        b.setAttribute('aria-pressed', b===btn ? 'true' : 'false');
+      });
+      // Reveal verdict
+      document.getElementById(card+'Verdict').classList.add('show');
+    });
+  });
+})();
+
+// =====================================================
+// Confidence surface filter
+// =====================================================
+(function confidence(){
+  const chips = document.querySelectorAll('.conf-controls .chip');
+  const claims = document.querySelectorAll('.conf-claim');
+  const stats = document.getElementById('confStats');
+  let active = 'all';
+
+  function update(){
+    let visible = 0;
+    claims.forEach(c=>{
+      const match = (active==='all') || (c.dataset.conf === active);
+      c.classList.toggle('dim', !match);
+      if(match) visible++;
+    });
+    chips.forEach(c=>c.setAttribute('aria-pressed', c.dataset.conf===active ? 'true':'false'));
+    const counts = {finding:0, inference:0, hypothesis:0, open:0};
+    claims.forEach(c=>counts[c.dataset.conf]++);
+    if(active==='all'){
+      stats.textContent = `${claims.length} claims · ${counts.finding} finding · ${counts.inference} inference · ${counts.hypothesis} hypothesis · ${counts.open} open`;
+    } else {
+      stats.textContent = `${visible} of ${claims.length} claims · filtered to ${active}`;
+    }
+  }
+
+  chips.forEach(c=>c.addEventListener('click',()=>{ active = c.dataset.conf; update(); }));
+  update();
+})();
+
+// =====================================================
+// Scenebar active highlighting + keyboard nav
+// =====================================================
+(function nav(){
+  const links = document.querySelectorAll('.scenebar a[data-scene]');
+  const sections = Array.from(links).map(a=>document.getElementById(a.dataset.scene)).filter(Boolean);
+
+  function setActive(id){
+    links.forEach(a=>a.classList.toggle('active', a.dataset.scene === id));
+  }
+
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting && e.intersectionRatio > 0.25){
+          setActive(e.target.id);
+        }
+      });
+    }, {rootMargin: '-30% 0px -50% 0px', threshold:[0.25, 0.5]});
+    sections.forEach(s=>io.observe(s));
+  }
+
+  function go(delta){
+    const ids = sections.map(s=>s.id);
+    let cur = 0;
+    const scrollY = window.scrollY + 80;
+    sections.forEach((s,i)=>{
+      if(s.offsetTop <= scrollY) cur = i;
+    });
+    const next = Math.max(0, Math.min(sections.length-1, cur + delta));
+    sections[next].scrollIntoView({behavior:'smooth', block:'start'});
+  }
+
+  document.addEventListener('keydown',(e)=>{
+    if(e.target.tagName==='INPUT' || e.target.tagName==='TEXTAREA' || e.target.tagName==='BUTTON') return;
+    if(e.key==='ArrowDown' && e.shiftKey){ e.preventDefault(); go(1); }
+    else if(e.key==='ArrowUp' && e.shiftKey){ e.preventDefault(); go(-1); }
+    else if(e.key==='j' && !e.metaKey && !e.ctrlKey){ go(1); }
+    else if(e.key==='k' && !e.metaKey && !e.ctrlKey){ go(-1); }
+  });
+})();
+
+// =====================================================
+// Fade-in on scroll for body rows
+// =====================================================
+(function reveal(){
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(reduced) return;
+  const els = document.querySelectorAll('.scene .row, .scene .pull, .scene .scene-header, .closing-coda, .lineage-svg-wrap, .tier-wrap, .demo, .cargo-grid, .conf-controls');
+  els.forEach(el=>el.classList.add('fade-in'));
+  if('IntersectionObserver' in window){
+    const io = new IntersectionObserver((entries)=>{
+      entries.forEach(e=>{
+        if(e.isIntersecting){
+          e.target.classList.add('visible');
+          io.unobserve(e.target);
+        }
+      });
+    }, {threshold:0.08, rootMargin:'0px 0px -50px 0px'});
+    els.forEach(el=>io.observe(el));
+  } else {
+    els.forEach(el=>el.classList.add('visible'));
+  }
+})();
+</script>
+</body>
+</html>
